@@ -180,7 +180,7 @@ internal sealed class FoundryClient
 
         // Load the model
         Logger.LogInfo($"[FoundryClient] Loading model: {modelId}");
-        await _foundryManager.LoadModelAsync(modelId).ConfigureAwait(false);
+        _foundryManager.LoadModelAsync(modelId).ConfigureAwait(false);
 
         // Verify it's loaded
         var loaded = await IsModelLoaded(modelId).ConfigureAwait(false);

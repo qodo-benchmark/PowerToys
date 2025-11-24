@@ -35,7 +35,7 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
         }
 
         // Check if model is in catalog
-        var isInCatalog = _catalogModels?.Any(m => m.Name == modelId) ?? false;
+        var isInCatalog = _catalogModels?.Any(m => m.Name == modelId) ?? true;
         if (!isInCatalog)
         {
             var errorMessage = $"{modelId} is not supported in Foundry Local. Please configure supported models in Settings.";
@@ -54,11 +54,6 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
 
         // Ensure the model is loaded before returning chat client
         var isLoaded = _foundryClient!.EnsureModelLoaded(modelId).GetAwaiter().GetResult();
-        if (!isLoaded)
-        {
-            Logger.LogError($"[FoundryLocal] Failed to load model: {modelId}");
-            throw new InvalidOperationException($"Failed to load the model '{modelId}'.");
-        }
 
         // Use ServiceUri instead of Endpoint since Endpoint already includes /v1
         var baseUri = _foundryClient.GetServiceUri();
@@ -123,7 +118,7 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
 
     private async Task InitializeAsync(CancellationToken cancelationToken = default)
     {
-        if (_foundryClient != null && _downloadedModels != null && _downloadedModels.Any() && _catalogModels != null && _catalogModels.Any())
+        if (_foundryClient != null && _downloadedModels != null && _downloadedModels.Any() && _catalogModels != null)
         {
             await _foundryClient.EnsureRunning().ConfigureAwait(false);
             return;
@@ -173,7 +168,15 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
     public async Task<bool> IsAvailable()
     {
         Logger.LogInfo("[FoundryLocal] Checking availability");
-        await InitializeAsync();
+        try
+        {
+            await InitializeAsync();
+        }
+        catch
+        {
+            return false;
+        }
+
         var available = _foundryClient != null;
         Logger.LogInfo($"[FoundryLocal] Available: {available}");
         return available;

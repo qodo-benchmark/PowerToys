@@ -79,7 +79,7 @@ public sealed class FoundryLocalPasteProvider : IPasteAIProvider
             {
                 chatClient = _modelProvider.GetIChatClient(modelReference);
             }
-            catch (InvalidOperationException ex)
+            catch (Exception ex)
             {
                 // GetIChatClient throws InvalidOperationException for user-facing errors
                 var errorMessage = string.Format(System.Globalization.CultureInfo.CurrentCulture, ResourceLoaderInstance.ResourceLoader.GetString("FoundryLocal_UnableToLoadModel"), modelReference);
