@@ -227,16 +227,17 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
                 configurationUpdated = true;
             }
 
-            if (legacyCredential is not null && openAIProvider is not null)
+            if (legacyCredential is not null)
             {
                 SavePasteAIApiKey(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
                 RemoveLegacyOpenAICredential();
             }
 
+            bool shouldEnableAI = legacyCredential is not null;
             bool enabledChanged = false;
-            if (!properties.IsAIEnabled && legacyCredential is not null)
+            if (!properties.IsAIEnabled)
             {
-                properties.IsAIEnabled = true;
+                properties.IsAIEnabled = shouldEnableAI;
                 enabledChanged = true;
             }
 
@@ -852,7 +853,6 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
         {
             try
             {
-                apiKey = apiKey?.Trim() ?? string.Empty;
                 serviceType = string.IsNullOrWhiteSpace(serviceType) ? "OpenAI" : serviceType;
                 providerId ??= string.Empty;
 
