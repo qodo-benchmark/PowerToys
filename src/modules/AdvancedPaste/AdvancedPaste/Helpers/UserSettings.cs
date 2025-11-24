@@ -80,28 +80,26 @@ namespace AdvancedPaste.Settings
 
         private void LoadSettingsFromJson()
         {
-            lock (_loadingSettingsLock)
+            var retry = true;
+            var retryCount = 0;
+
+            while (retry)
             {
-                var retry = true;
-                var retryCount = 0;
-
-                while (retry)
+                try
                 {
-                    try
+                    retryCount++;
+
+                    if (!_settingsUtils.SettingsExists(AdvancedPasteModuleName))
                     {
-                        retryCount++;
+                        Logger.LogInfo("AdvancedPaste settings.json was missing, creating a new one");
+                        var defaultSettings = new AdvancedPasteSettings();
+                        defaultSettings.Save(_settingsUtils);
+                    }
 
-                        if (!_settingsUtils.SettingsExists(AdvancedPasteModuleName))
-                        {
-                            Logger.LogInfo("AdvancedPaste settings.json was missing, creating a new one");
-                            var defaultSettings = new AdvancedPasteSettings();
-                            defaultSettings.Save(_settingsUtils);
-                        }
-
-                        var settings = _settingsUtils.GetSettingsOrDefault<AdvancedPasteSettings>(AdvancedPasteModuleName);
-                        if (settings != null)
-                        {
-                            bool migratedLegacyEnablement = TryMigrateLegacyAIEnablement(settings);
+                    var settings = _settingsUtils.GetSettingsOrDefault<AdvancedPasteSettings>(AdvancedPasteModuleName);
+                    if (settings != null)
+                    {
+                        bool migratedLegacyEnablement = TryMigrateLegacyAIEnablement(settings);
 
                             void UpdateSettings()
                             {
@@ -157,7 +155,6 @@ namespace AdvancedPaste.Settings
                         Thread.Sleep(500);
                     }
                 }
-            }
         }
 
         private static bool TryMigrateLegacyAIEnablement(AdvancedPasteSettings settings)
@@ -207,7 +204,7 @@ namespace AdvancedPaste.Settings
                 configurationUpdated = true;
             }
 
-            if (legacyCredential is not null && openAIProvider is not null)
+            if (legacyCredential is not null)
             {
                 StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
                 RemoveLegacyOpenAICredential();
@@ -215,7 +212,7 @@ namespace AdvancedPaste.Settings
 
             bool shouldEnableAI = legacyCredential is not null;
             bool enabledUpdated = false;
-            if (properties.IsAIEnabled != shouldEnableAI)
+            if (!properties.IsAIEnabled && shouldEnableAI)
             {
                 properties.IsAIEnabled = shouldEnableAI;
                 enabledUpdated = true;
@@ -253,11 +250,6 @@ namespace AdvancedPaste.Settings
 
         private static void StoreMigratedOpenAICredential(string providerId, string serviceType, string password)
         {
-            if (string.IsNullOrWhiteSpace(password))
-            {
-                return;
-            }
-
             try
             {
                 var serviceKind = serviceType.ToAIServiceType();
