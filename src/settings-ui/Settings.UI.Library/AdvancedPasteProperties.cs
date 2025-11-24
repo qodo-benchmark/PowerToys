@@ -107,7 +107,6 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             if (_legacyAdvancedAIEnabled is bool flag)
             {
                 value = flag;
-                _legacyAdvancedAIEnabled = null;
                 return true;
             }
 

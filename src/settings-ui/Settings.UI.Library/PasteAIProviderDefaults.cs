@@ -19,7 +19,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
                 AIServiceType.OpenAI => "gpt-4o",
                 AIServiceType.AzureOpenAI => "gpt-4o",
                 AIServiceType.Mistral => "mistral-large-latest",
-                AIServiceType.Google => "gemini-1.5-pro",
+                AIServiceType.Google => "gemini-2.5-pro",
                 AIServiceType.AzureAIInference => "gpt-4o-mini",
                 AIServiceType.Ollama => "llama3",
                 _ => string.Empty,

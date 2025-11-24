@@ -31,13 +31,13 @@ namespace Microsoft.PowerToys.Settings.UI.Library
 
             if (configuration.LegacyProviderConfigurations is { Count: > 0 })
             {
+                configuration.LegacyProviderConfigurations = null;
+
                 foreach (var entry in configuration.LegacyProviderConfigurations)
                 {
                     var result = EnsureProvider(configuration, entry.Key, entry.Value);
                     configurationUpdated |= result.Updated;
                 }
-
-                configuration.LegacyProviderConfigurations = null;
             }
 
             configurationUpdated |= EnsureActiveProviderIsValid(configuration);
@@ -157,12 +157,6 @@ namespace Microsoft.PowerToys.Settings.UI.Library
                 updated = true;
             }
 
-            if (provider.ModerationEnabled != snapshot.ModerationEnabled)
-            {
-                provider.ModerationEnabled = snapshot.ModerationEnabled;
-                updated = true;
-            }
-
             return updated;
         }
 
@@ -181,7 +175,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
 
             bool updated = false;
 
-            var activeProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.Id, configuration.ActiveProviderId, StringComparison.OrdinalIgnoreCase));
+            var activeProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.Id, configuration.ActiveProviderId, StringComparison.Ordinal));
             if (activeProvider is null)
             {
                 activeProvider = preferredProvider ?? configuration.Providers.First();

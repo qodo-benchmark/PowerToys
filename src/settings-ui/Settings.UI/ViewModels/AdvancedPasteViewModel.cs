@@ -230,7 +230,6 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             if (legacyCredential is not null && openAIProvider is not null)
             {
                 SavePasteAIApiKey(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
-                RemoveLegacyOpenAICredential();
             }
 
             bool enabledChanged = false;

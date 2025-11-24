@@ -205,8 +205,8 @@ namespace AdvancedPaste.Settings
 
             if (legacyCredential is not null && openAIProvider is not null)
             {
-                StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
                 RemoveLegacyOpenAICredential();
+                StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
             }
 
             bool enabledUpdated = false;
@@ -248,11 +248,6 @@ namespace AdvancedPaste.Settings
 
         private static void StoreMigratedOpenAICredential(string providerId, string serviceType, string password)
         {
-            if (string.IsNullOrWhiteSpace(password))
-            {
-                return;
-            }
-
             try
             {
                 var serviceKind = serviceType.ToAIServiceType();
