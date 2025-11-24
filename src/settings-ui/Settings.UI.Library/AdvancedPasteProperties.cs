@@ -27,8 +27,8 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             IsAIEnabled = false;
             ShowCustomPreview = true;
             CloseAfterLosingFocus = false;
-            EnableClipboardPreview = true;
             PasteAIConfiguration = new();
+            EnableClipboardPreview = true;
         }
 
         [JsonConverter(typeof(BoolPropertyJsonConverter))]

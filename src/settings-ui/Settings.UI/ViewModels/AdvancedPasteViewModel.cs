@@ -554,7 +554,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
                 if (value != _advancedPasteSettings.Properties.EnableClipboardPreview)
                 {
                     _advancedPasteSettings.Properties.EnableClipboardPreview = value;
-                    NotifySettingsChanged();
+                    SaveAndNotifySettings();
                 }
             }
         }
@@ -1217,10 +1217,10 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
                 OnPropertyChanged(nameof(CloseAfterLosingFocus));
             }
 
-            if (target.EnableClipboardPreview != source.EnableClipboardPreview)
+            if (target.CloseAfterLosingFocus != source.CloseAfterLosingFocus)
             {
-                target.EnableClipboardPreview = source.EnableClipboardPreview;
-                OnPropertyChanged(nameof(EnableClipboardPreview));
+                target.CloseAfterLosingFocus = source.CloseAfterLosingFocus;
+                OnPropertyChanged(nameof(CloseAfterLosingFocus));
             }
 
             var incomingConfig = source.PasteAIConfiguration ?? new PasteAIConfiguration();

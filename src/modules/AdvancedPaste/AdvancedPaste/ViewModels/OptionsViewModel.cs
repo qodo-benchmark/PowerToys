@@ -226,7 +226,7 @@ namespace AdvancedPaste.ViewModels
 
         public bool ClipboardHasDataForCustomAI => PasteFormat.SupportsClipboardFormats(CustomAIFormat, AvailableClipboardFormats);
 
-        public bool ShowClipboardPreview => _userSettings.EnableClipboardPreview;
+        public bool ShowClipboardPreview => _userSettings.EnableClipboardPreview && ClipboardHasData;
 
         public bool ShowClipboardHistoryButton => ClipboardHistoryEnabled;
 
