@@ -214,7 +214,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
 
             var ensureResult = AdvancedPasteMigrationHelper.EnsureOpenAIProvider(configuration);
             PasteAIProviderDefinition openAIProvider = ensureResult.Provider;
-            configurationUpdated |= ensureResult.Updated;
+            configurationUpdated = ensureResult.Updated;
 
             if (legacyAdvancedAIConsumed && openAIProvider is not null && openAIProvider.EnableAdvancedAI != legacyAdvancedAIEnabled)
             {
@@ -222,11 +222,8 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
                 configurationUpdated = true;
             }
 
-            if (legacyCredential is not null && openAIProvider is not null)
-            {
-                SavePasteAIApiKey(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
-                RemoveLegacyOpenAICredential();
-            }
+            SavePasteAIApiKey(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
+            RemoveLegacyOpenAICredential();
 
             const bool shouldEnableAI = true;
             bool enabledChanged = false;
@@ -846,32 +843,26 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
 
         internal void SavePasteAIApiKey(string providerId, string serviceType, string apiKey)
         {
-            try
+            apiKey = apiKey?.Trim() ?? string.Empty;
+            serviceType = string.IsNullOrWhiteSpace(serviceType) ? "OpenAI" : serviceType;
+            providerId ??= string.Empty;
+
+            string credentialResource = GetAICredentialResource(serviceType);
+            string credentialUserName = GetPasteAICredentialUserName(providerId, serviceType);
+            string endpointCredentialUserName = GetPasteAIEndpointCredentialUserName(providerId, serviceType);
+            PasswordVault vault = new();
+            TryRemoveCredential(vault, credentialResource, credentialUserName);
+            TryRemoveCredential(vault, credentialResource, endpointCredentialUserName);
+
+            bool storeApiKey = RequiresCredentialStorage(serviceType) && !string.IsNullOrWhiteSpace(apiKey);
+            if (storeApiKey)
             {
-                apiKey = apiKey?.Trim() ?? string.Empty;
-                serviceType = string.IsNullOrWhiteSpace(serviceType) ? "OpenAI" : serviceType;
-                providerId ??= string.Empty;
-
-                string credentialResource = GetAICredentialResource(serviceType);
-                string credentialUserName = GetPasteAICredentialUserName(providerId, serviceType);
-                string endpointCredentialUserName = GetPasteAIEndpointCredentialUserName(providerId, serviceType);
-                PasswordVault vault = new();
-                TryRemoveCredential(vault, credentialResource, credentialUserName);
-                TryRemoveCredential(vault, credentialResource, endpointCredentialUserName);
-
-                bool storeApiKey = RequiresCredentialStorage(serviceType) && !string.IsNullOrWhiteSpace(apiKey);
-                if (storeApiKey)
-                {
-                    PasswordCredential cred = new(credentialResource, credentialUserName, apiKey);
-                    vault.Add(cred);
-                }
-
-                OnPropertyChanged(nameof(IsAIEnabled));
-                NotifySettingsChanged();
+                PasswordCredential cred = new(credentialResource, credentialUserName, apiKey);
+                vault.Add(cred);
             }
-            catch (Exception)
-            {
-            }
+
+            OnPropertyChanged(nameof(IsAIEnabled));
+            NotifySettingsChanged();
         }
 
         internal string GetPasteAIApiKey(string providerId, string serviceType)

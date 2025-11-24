@@ -81,7 +81,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
 
             bool updated = false;
 
-            var activeProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.Id, configuration.ActiveProviderId, StringComparison.OrdinalIgnoreCase));
+            var activeProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.Id, configuration.ActiveProviderId, StringComparison.Ordinal));
             if (activeProvider is null)
             {
                 activeProvider = preferredProvider ?? configuration.Providers.First();

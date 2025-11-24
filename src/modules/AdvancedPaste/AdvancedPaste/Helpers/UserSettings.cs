@@ -189,7 +189,7 @@ namespace AdvancedPaste.Settings
 
             var ensureResult = AdvancedPasteMigrationHelper.EnsureOpenAIProvider(configuration);
             PasteAIProviderDefinition openAIProvider = ensureResult.Provider;
-            configurationUpdated |= ensureResult.Updated;
+            configurationUpdated = ensureResult.Updated;
 
             if (legacyAdvancedAIConsumed && openAIProvider is not null && openAIProvider.EnableAdvancedAI != legacyAdvancedAIEnabled)
             {
@@ -197,11 +197,8 @@ namespace AdvancedPaste.Settings
                 configurationUpdated = true;
             }
 
-            if (openAIProvider is not null)
-            {
-                StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
-                RemoveLegacyOpenAICredential();
-            }
+            StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
+            RemoveLegacyOpenAICredential();
 
             const bool shouldEnableAI = true;
             bool enabledUpdated = false;
@@ -260,7 +257,6 @@ namespace AdvancedPaste.Settings
                 string username = $"PowerToys_AdvancedPaste_PasteAI_openai_{NormalizeProviderIdentifier(providerId)}";
 
                 PasswordVault vault = new();
-                TryRemoveCredential(vault, resource, username);
 
                 PasswordCredential credential = new(resource, username, password);
                 vault.Add(credential);
