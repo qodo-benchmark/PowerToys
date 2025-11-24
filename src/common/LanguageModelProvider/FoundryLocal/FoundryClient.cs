@@ -210,7 +210,7 @@ internal sealed class FoundryClient
     {
         if (!_foundryManager.IsServiceRunning)
         {
-            await _foundryManager.StartServiceAsync();
+            _foundryManager.StartServiceAsync();
         }
     }
 }

@@ -538,8 +538,6 @@ namespace Microsoft.PowerToys.Settings.UI.Views
 
         private void UpdateFoundryCollections(IReadOnlyCollection<ModelDetails> cachedModels)
         {
-            _foundryCachedModels.Clear();
-
             foreach (var model in cachedModels.OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase))
             {
                 _foundryCachedModels.Add(model);
@@ -562,7 +560,7 @@ namespace Microsoft.PowerToys.Settings.UI.Views
             if (!string.IsNullOrWhiteSpace(currentModelReference))
             {
                 matchingModel = cachedModels.FirstOrDefault(model =>
-                    string.Equals(model.Name, currentModelReference, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(model.Url, currentModelReference, StringComparison.OrdinalIgnoreCase));
             }
 
             if (FoundryLocalPicker is null)

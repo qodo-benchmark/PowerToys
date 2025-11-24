@@ -75,7 +75,6 @@ public sealed class FoundryLocalPasteProvider : IPasteAIProvider
                     aiServiceMessage: "Please select a model in the AI provider settings.");
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
             var chatClient = _modelProvider.GetIChatClient(modelReference);
             if (chatClient is null)
             {
@@ -84,6 +83,8 @@ public sealed class FoundryLocalPasteProvider : IPasteAIProvider
                     new InvalidOperationException("Chat client resolution failed"),
                     aiServiceMessage: "The model may not be downloaded or the Foundry Local service may not be running. Please check the model status in settings.");
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             var userMessageContent = $"""
                 User instructions:
