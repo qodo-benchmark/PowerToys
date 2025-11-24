@@ -2351,7 +2351,13 @@ INT_PTR CALLBACK OptionsProc( HWND hDlg, UINT message,
 
             g_RecordingFormat = static_cast<RecordingFormat>(SendMessage(GetDlgItem(g_OptionsTabs[RECORD_PAGE].hPage, IDC_RECORD_FORMAT), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0)));
             g_RecordFrameRate = (g_RecordingFormat == RecordingFormat::GIF) ? RECORDING_FORMAT_GIF_DEFAULT_FRAMERATE : RECORDING_FORMAT_MP4_DEFAULT_FRAMERATE;
-            g_RecordScaling = static_cast<int>(SendMessage(GetDlgItem(g_OptionsTabs[RECORD_PAGE].hPage, IDC_RECORD_SCALING), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0)) * 10 + 10);
+            int scalingValue = static_cast<int>(SendMessage(GetDlgItem(g_OptionsTabs[RECORD_PAGE].hPage, IDC_RECORD_SCALING), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0)) * 10 + 10);
+            if (g_RecordingFormat == RecordingFormat::GIF) {
+                g_RecordScalingGIF = scalingValue;
+            } else {
+                g_RecordScalingMP4 = scalingValue;
+            }
+            g_RecordScaling = scalingValue;
 
             // Get the selected microphone
             int index = static_cast<int>(SendMessage( GetDlgItem( g_OptionsTabs[RECORD_PAGE].hPage, IDC_MICROPHONE ), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0) ));
@@ -3533,7 +3539,7 @@ auto GetUniqueRecordingFilename()
 {
     std::filesystem::path path;
 
-    if (g_RecordingFormat == RecordingFormat::GIF)
+    if (g_RecordingFormat == RecordingFormat::MP4)
     {
         path = g_RecordingSaveLocationGIF;
     }
@@ -3663,10 +3669,10 @@ winrt::fire_and_forget StartRecordingAsync( HWND hWnd, LPRECT rcCrop, HWND hWndR
             }
 
             // Peek the folder Windows has chosen to display
-            static std::filesystem::path lastSaveFolder;
+            std::filesystem::path lastSaveFolder;
             wil::unique_cotaskmem_string chosenFolderPath;
             wil::com_ptr<IShellItem> currentSelectedFolder;
-            bool bFolderChanged = false; 
+            bool bFolderChanged = false;
             if (SUCCEEDED(saveDialog->GetFolder(currentSelectedFolder.put())))
             {
                 if (SUCCEEDED(currentSelectedFolder->GetDisplayName(SIGDN_FILESYSPATH, chosenFolderPath.put())))
@@ -3689,13 +3695,13 @@ winrt::fire_and_forget StartRecordingAsync( HWND hWnd, LPRECT rcCrop, HWND hWndR
                         std::filesystem::path currentPath{ g_RecordingSaveLocationGIF };
                         g_RecordingSaveLocationGIF = currentPath / DEFAULT_GIF_RECORDING_FILE;
                     }
-                    else {
-                        g_RecordingSaveLocation = folderPath.get();
-                        if (g_RecordingFormat == RecordingFormat::MP4) {
-                            std::filesystem::path currentPath{ g_RecordingSaveLocation };
-                            g_RecordingSaveLocation = currentPath / DEFAULT_RECORDING_FILE;
-                        }
+
+                    g_RecordingSaveLocation = folderPath.get();
+                    if (g_RecordingFormat == RecordingFormat::MP4) {
+                        std::filesystem::path currentPath{ g_RecordingSaveLocation };
+                        g_RecordingSaveLocation = currentPath / DEFAULT_RECORDING_FILE;
                     }
+
                 }
             }
 
@@ -3724,20 +3730,21 @@ winrt::fire_and_forget StartRecordingAsync( HWND hWnd, LPRECT rcCrop, HWND hWndR
                 stream = nullptr;
             }
             co_await file.DeleteAsync();
+            g_bSaveInProgress = false;
         }
         else {
 
             co_await file.MoveAndReplaceAsync(destFile);
+            g_bSaveInProgress = false;
             if (g_RecordingFormat == RecordingFormat::GIF) {
-                g_RecordingSaveLocationGIF = file.Path();
+                g_RecordingSaveLocationGIF = destFile.Path();
                 SaveToClipboard(g_RecordingSaveLocationGIF.c_str(), hWnd);
             }
             else {
-                g_RecordingSaveLocation = file.Path();
+                g_RecordingSaveLocation = destFile.Path();
                 SaveToClipboard(g_RecordingSaveLocation.c_str(), hWnd);
             }
         }
-        g_bSaveInProgress = false;
 
         SendMessage( g_hWndMain, WM_USER_RESTORE_CURSOR, 0, 0 );
         if( hWnd == g_hWndMain )
@@ -4076,11 +4083,10 @@ LRESULT APIENTRY MainWndProc(
         // Set g_RecordScaling based on the current recording format
         if (g_RecordingFormat == RecordingFormat::GIF) {
             g_RecordScaling = g_RecordScalingGIF;
-            g_RecordFrameRate = RECORDING_FORMAT_GIF_DEFAULT_FRAMERATE;
         } else {
             g_RecordScaling = g_RecordScalingMP4;
-            g_RecordFrameRate = RECORDING_FORMAT_MP4_DEFAULT_FRAMERATE;
         }
+        g_RecordFrameRate = RECORDING_FORMAT_MP4_DEFAULT_FRAMERATE;
 
         // to support migrating from
         if ((g_PenColor >> 24) == 0) {
