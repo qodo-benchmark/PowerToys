@@ -546,6 +546,19 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             }
         }
 
+        public bool EnableClipboardPreview
+        {
+            get => _advancedPasteSettings.Properties.EnableClipboardPreview;
+            set
+            {
+                if (value != _advancedPasteSettings.Properties.EnableClipboardPreview)
+                {
+                    _advancedPasteSettings.Properties.EnableClipboardPreview = value;
+                    SaveAndNotifySettings();
+                }
+            }
+        }
+
         public bool IsConflictingCopyShortcut =>
             _customActions.Select(customAction => customAction.Shortcut)
                           .Concat([PasteAsPlainTextShortcut, AdvancedPasteUIShortcut, PasteAsMarkdownShortcut, PasteAsJsonShortcut])
@@ -1196,6 +1209,12 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             {
                 target.ShowCustomPreview = source.ShowCustomPreview;
                 OnPropertyChanged(nameof(ShowCustomPreview));
+            }
+
+            if (target.CloseAfterLosingFocus != source.CloseAfterLosingFocus)
+            {
+                target.CloseAfterLosingFocus = source.CloseAfterLosingFocus;
+                OnPropertyChanged(nameof(CloseAfterLosingFocus));
             }
 
             if (target.CloseAfterLosingFocus != source.CloseAfterLosingFocus)
