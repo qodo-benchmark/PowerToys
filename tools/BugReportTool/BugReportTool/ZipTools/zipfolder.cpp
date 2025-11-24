@@ -16,17 +16,17 @@ void ZipFolder(std::filesystem::path zipPath, std::filesystem::path folderPath)
     };
     const auto finalReportFullPath{ zipPath / reportFilename };
 
-    const auto tempReportFilename{ reportFilename + ".tmp" };
+    const auto tempReportFilename{ "PowerToysReport.zip.tmp" };
     const auto tempReportFullPath{ zipPath / tempReportFilename };
 
     // tar -c --format=zip -f "ReportFile.zip" *
     const auto executable{ wil::ExpandEnvironmentStringsW<std::wstring>(LR"(%WINDIR%\System32\tar.exe)") };
-    auto commandline{ std::format(LR"("{0}" -c --format=zip -f "{1}" *)", executable, tempReportFullPath.wstring()) };
+    auto commandline{ std::format(LR"({0} -c --format=zip -f {1} *)", executable, tempReportFullPath.wstring()) };
 
     const auto folderPathAsString{ folderPath.lexically_normal().wstring() };
 
     wil::unique_process_information pi;
-    STARTUPINFOW si{ .cb = sizeof(STARTUPINFOW) };
+    STARTUPINFOW si{ .cb = sizeof(STARTUPINFOW), .dwFlags = STARTF_USESHOWWINDOW, .wShowWindow = SW_HIDE };
     if (!CreateProcessW(executable.c_str(),
                         commandline.data() /* must be mutable */,
                         nullptr,
@@ -42,7 +42,7 @@ void ZipFolder(std::filesystem::path zipPath, std::filesystem::path folderPath)
         throw -1;
     }
 
-    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD result = WaitForSingleObject(pi.hProcess, 30000);
 
     std::error_code err{};
     std::filesystem::rename(tempReportFullPath, finalReportFullPath, err);
