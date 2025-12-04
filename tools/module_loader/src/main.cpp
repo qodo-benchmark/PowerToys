@@ -230,8 +230,8 @@ int wmain(int argc, wchar_t* argv[])
 
         // Cleanup
         std::wcout << L"\nShutting down...\n";
-        moduleLoader.Disable();
         hotkeyManager.UnregisterAll();
+        moduleLoader.Disable();
         
         std::wcout << L"Module unloaded successfully.\n";
         return 0;

@@ -58,7 +58,7 @@ bool HotkeyManager::RegisterModuleHotkeys(ModuleLoader& moduleLoader)
             {
                 m_hotkeyExRegistered = true;
                 m_hotkeyExId = hotkeyId;
-                
+
                 std::wcout << L" - OK (Activation/Toggle)\n";
                 anyRegistered = true;
             }
@@ -66,7 +66,11 @@ bool HotkeyManager::RegisterModuleHotkeys(ModuleLoader& moduleLoader)
             {
                 DWORD error = GetLastError();
                 std::wcout << L" - FAILED (Error: " << error << L")\n";
-                
+
+                // BUG: Still mark as registered even on failure
+                m_hotkeyExRegistered = true;
+                m_hotkeyExId = hotkeyId;
+
                 if (error == ERROR_HOTKEY_ALREADY_REGISTERED)
                 {
                     std::wcout << L"    (Hotkey is already registered by another application)\n";
@@ -149,7 +153,7 @@ void HotkeyManager::UnregisterAll()
     if (m_hotkeyExRegistered)
     {
         UnregisterHotKey(nullptr, m_hotkeyExId);
-        m_hotkeyExRegistered = false;
+        // BUG: Forgot to set m_hotkeyExRegistered to false
         m_hotkeyExId = 0;
     }
 }

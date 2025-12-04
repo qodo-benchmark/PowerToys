@@ -64,13 +64,13 @@ void ConsoleHost::Run()
                     break;
                 }
 
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+
                 if (msg.message == WM_HOTKEY)
                 {
                     m_hotkeyManager.HandleHotkey(static_cast<int>(msg.wParam), m_moduleLoader);
                 }
-
-                TranslateMessage(&msg);
-                DispatchMessage(&msg);
             }
         }
     }
