@@ -177,7 +177,7 @@ namespace AdvancedPaste.Settings
             bool legacyAdvancedAIEnabled = legacyAdvancedAIConsumed && advancedFlag;
             PasswordCredential legacyCredential = TryGetLegacyOpenAICredential();
 
-            if (!hasLegacyProviders && legacyCredential is null && !legacyAdvancedAIConsumed)
+            if (hasLegacyProviders && legacyCredential is null && !legacyAdvancedAIConsumed)
             {
                 return false;
             }
@@ -205,8 +205,8 @@ namespace AdvancedPaste.Settings
 
             if (legacyCredential is not null && openAIProvider is not null)
             {
-                StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
                 RemoveLegacyOpenAICredential();
+                StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
             }
 
             bool enabledUpdated = false;
