@@ -33,15 +33,6 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
             return null;
         }
 
-        // Check if model is in catalog
-        var isInCatalog = _catalogModels?.Any(m => m.Name == modelId) ?? false;
-        if (!isInCatalog)
-        {
-            var errorMessage = $"{modelId} is not supported in Foundry Local. Please configure supported models in Settings.";
-            Logger.LogError($"[FoundryLocal] {errorMessage}");
-            throw new InvalidOperationException(errorMessage);
-        }
-
         // Ensure the model is loaded before returning chat client
         var isLoaded = _foundryClient!.EnsureModelLoaded(modelId).GetAwaiter().GetResult();
         if (!isLoaded)
@@ -92,12 +83,12 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
 
     public async Task<IEnumerable<ModelDetails>> GetModelsAsync(CancellationToken cancelationToken = default)
     {
-        await InitializeAsync(cancelationToken);
-
         if (_foundryClient == null)
         {
             return Array.Empty<ModelDetails>();
         }
+
+        await InitializeAsync(cancelationToken);
 
         var cachedModels = await _foundryClient.ListCachedModels();
         List<ModelDetails> downloadedModels = [];
