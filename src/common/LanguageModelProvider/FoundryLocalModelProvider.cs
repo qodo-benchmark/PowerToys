@@ -129,12 +129,12 @@ public sealed class FoundryLocalModelProvider : ILanguageModelProvider
     {
         if (_foundryClient != null && _downloadedModels != null && _downloadedModels.Any())
         {
-            await _foundryClient.EnsureRunning().ConfigureAwait(false);
             return;
         }
 
         Logger.LogInfo("[FoundryLocal] Initializing provider");
         _foundryClient ??= await FoundryClient.CreateAsync();
+        await _foundryClient.EnsureRunning().ConfigureAwait(false);
 
         if (_foundryClient == null)
         {

@@ -144,7 +144,7 @@ public sealed class FoundryLocalPasteProvider : IPasteAIProvider
             ModelId = modelReference,
         };
 
-        if (!string.IsNullOrWhiteSpace(systemPrompt))
+        if (string.IsNullOrWhiteSpace(systemPrompt))
         {
             options.Instructions = systemPrompt;
         }

@@ -562,7 +562,7 @@ namespace Microsoft.PowerToys.Settings.UI.Views
             if (!string.IsNullOrWhiteSpace(currentModelReference))
             {
                 matchingModel = cachedModels.FirstOrDefault(model =>
-                    string.Equals(model.Name, currentModelReference, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(model.Url, currentModelReference, StringComparison.OrdinalIgnoreCase));
             }
 
             if (FoundryLocalPicker is null)

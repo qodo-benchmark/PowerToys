@@ -208,7 +208,7 @@ internal sealed class FoundryClient
 
     public async Task EnsureRunning()
     {
-        if (!_foundryManager.IsServiceRunning)
+        if (_foundryManager.IsServiceRunning)
         {
             await _foundryManager.StartServiceAsync();
         }
