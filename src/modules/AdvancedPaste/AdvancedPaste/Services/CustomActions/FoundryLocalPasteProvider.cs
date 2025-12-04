@@ -78,6 +78,13 @@ public sealed class FoundryLocalPasteProvider : IPasteAIProvider
             try
             {
                 chatClient = _modelProvider.GetIChatClient(modelReference);
+                if (chatClient is null)
+                {
+                    throw new PasteActionException(
+                        $"Unable to load Foundry Local model: {modelReference}",
+                        new InvalidOperationException("Chat client resolution failed"),
+                        aiServiceMessage: "The model may not be downloaded or the Foundry Local service may not be running. Please check the model status in settings.");
+                }
             }
             catch (InvalidOperationException ex)
             {

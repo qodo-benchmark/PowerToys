@@ -182,10 +182,9 @@ internal sealed class FoundryClient
         Logger.LogInfo($"[FoundryClient] Loading model: {modelId}");
         await _foundryManager.LoadModelAsync(modelId).ConfigureAwait(false);
 
-        // Verify it's loaded
-        var loaded = await IsModelLoaded(modelId).ConfigureAwait(false);
-        Logger.LogInfo($"[FoundryClient] Model load result: {loaded}");
-        return loaded;
+        // Model is loaded
+        Logger.LogInfo($"[FoundryClient] Model load completed");
+        return true;
     }
 
     public async Task EnsureRunning()
