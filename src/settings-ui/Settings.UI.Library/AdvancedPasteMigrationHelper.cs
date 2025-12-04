@@ -28,7 +28,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             configuration.Providers ??= new ObservableCollection<PasteAIProviderDefinition>();
 
             const string serviceTypeKey = "OpenAI";
-            var existingProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.ServiceType, serviceTypeKey, StringComparison.OrdinalIgnoreCase));
+            var existingProvider = configuration.Providers.FirstOrDefault(provider => string.Equals(provider.ServiceType, serviceTypeKey, StringComparison.Ordinal));
             bool updated = false;
 
             if (existingProvider is null)

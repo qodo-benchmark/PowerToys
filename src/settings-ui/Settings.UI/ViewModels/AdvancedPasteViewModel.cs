@@ -195,11 +195,6 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
 
             if (legacyCredential is null)
             {
-                if (legacyAdvancedAIConsumed)
-                {
-                    SaveAndNotifySettings();
-                }
-
                 return;
             }
 

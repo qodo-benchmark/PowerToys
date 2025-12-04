@@ -174,7 +174,7 @@ namespace AdvancedPaste.Settings
 
             if (legacyCredential is null)
             {
-                return legacyAdvancedAIConsumed;
+                return false;
             }
 
             var configuration = properties.PasteAIConfiguration;
@@ -197,7 +197,7 @@ namespace AdvancedPaste.Settings
                 configurationUpdated = true;
             }
 
-            if (openAIProvider is not null)
+            if (legacyCredential is not null && openAIProvider is not null)
             {
                 StoreMigratedOpenAICredential(openAIProvider.Id, openAIProvider.ServiceType, legacyCredential.Password);
                 RemoveLegacyOpenAICredential();
