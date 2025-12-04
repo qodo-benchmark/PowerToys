@@ -2353,6 +2353,13 @@ INT_PTR CALLBACK OptionsProc( HWND hDlg, UINT message,
             g_RecordFrameRate = (g_RecordingFormat == RecordingFormat::GIF) ? RECORDING_FORMAT_GIF_DEFAULT_FRAMERATE : RECORDING_FORMAT_MP4_DEFAULT_FRAMERATE;
             g_RecordScaling = static_cast<int>(SendMessage(GetDlgItem(g_OptionsTabs[RECORD_PAGE].hPage, IDC_RECORD_SCALING), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0)) * 10 + 10);
 
+            // Update the format-specific scaling after reading the generic one
+            if (g_RecordingFormat == RecordingFormat::GIF) {
+                g_RecordScalingGIF = g_RecordScaling;
+            } else {
+                g_RecordScalingMP4 = g_RecordScaling;
+            }
+
             // Get the selected microphone
             int index = static_cast<int>(SendMessage( GetDlgItem( g_OptionsTabs[RECORD_PAGE].hPage, IDC_MICROPHONE ), static_cast<UINT>(CB_GETCURSEL), static_cast<WPARAM>(0), static_cast<LPARAM>(0) ));
             _tcscpy( g_MicrophoneDeviceId, index == 0 ? L"" : microphones[static_cast<size_t>(index) - 1].first.c_str() );
@@ -3533,7 +3540,7 @@ auto GetUniqueRecordingFilename()
 {
     std::filesystem::path path;
 
-    if (g_RecordingFormat == RecordingFormat::GIF)
+    if (g_RecordingFormat == RecordingFormat::MP4)
     {
         path = g_RecordingSaveLocationGIF;
     }
@@ -3728,7 +3735,7 @@ winrt::fire_and_forget StartRecordingAsync( HWND hWnd, LPRECT rcCrop, HWND hWndR
         else {
 
             co_await file.MoveAndReplaceAsync(destFile);
-            if (g_RecordingFormat == RecordingFormat::GIF) {
+            if (g_RecordingFormat == RecordingFormat::MP4) {
                 g_RecordingSaveLocationGIF = file.Path();
                 SaveToClipboard(g_RecordingSaveLocationGIF.c_str(), hWnd);
             }
@@ -4076,10 +4083,8 @@ LRESULT APIENTRY MainWndProc(
         // Set g_RecordScaling based on the current recording format
         if (g_RecordingFormat == RecordingFormat::GIF) {
             g_RecordScaling = g_RecordScalingGIF;
-            g_RecordFrameRate = RECORDING_FORMAT_GIF_DEFAULT_FRAMERATE;
         } else {
             g_RecordScaling = g_RecordScalingMP4;
-            g_RecordFrameRate = RECORDING_FORMAT_MP4_DEFAULT_FRAMERATE;
         }
 
         // to support migrating from
